@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+// jsdom has no canvas or image data so a mock stands in for both
+import 'vitest-canvas-mock';
 
 // testing library only cleans up on its own when vitest globals are on
 afterEach(cleanup);
