@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/libre-franklin": "^5.3.0",
     "clsx": "^2.1.1",
+    "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "xp.css": "^0.2.6",

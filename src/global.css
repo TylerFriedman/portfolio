@@ -39,6 +39,7 @@
   --color-task-pane-text: #215dc6;
   --color-task-pane-hover: #428eff;
   --color-paint-workspace: #808080;
+  --color-menu-border: #aca899;
   --color-boot-bar-border: #b1b1b1;
   --color-boot-bar-ring: #3e3e3e;
   --color-logon: #5a7edc;
@@ -53,6 +54,7 @@
   --shadow-start-menu: 2px 4px 2px rgb(0 0 0 / 0.5);
   --shadow-toolbar-button: inset 0 -1px 1px rgb(0 0 0 / 0.1);
   --shadow-logon-picture: 2px 2px 3px rgb(10 30 100 / 0.4);
+  --shadow-menu: 2px 2px 2px rgb(0 0 0 / 0.3);
 
   --text-shadow-start: 1px 1px 2px rgb(0 0 0 / 0.6);
   --text-shadow-logon: 2px 2px 3px rgb(10 25 90 / 0.5);
