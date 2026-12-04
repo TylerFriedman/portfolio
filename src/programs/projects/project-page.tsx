@@ -1,7 +1,7 @@
 import type { Project } from '../../content/projects';
 import { BulletList } from '../../organism/bullet-list/bullet-list';
 import { ExplorerSection } from '../../organism/explorer/explorer';
-import { PaintWindow } from '../../organism/paint-window/paint-window';
+import { PaintStill } from '../../organism/paint-still/paint-still';
 
 export function ProjectPage({ project }: Readonly<{ project: Project }>) {
   const diagramAlt = `${project.title} architecture diagram`;
@@ -11,7 +11,7 @@ export function ProjectPage({ project }: Readonly<{ project: Project }>) {
       {project.image && (
         <div className="p-4">
           <div className="max-md:hidden">
-            <PaintWindow name={project.title} image={project.image} alt={diagramAlt} />
+            <PaintStill name={project.title} image={project.image} alt={diagramAlt} />
           </div>
           <img src={project.image} alt={diagramAlt} className="block w-full md:hidden" />
         </div>
