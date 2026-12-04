@@ -1,38 +1,50 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
-interface PaintOptionsProps {
+const LAYOUTS = {
+  column: 'grid',
+  grid: 'grid grid-cols-3',
+  wrap: 'flex flex-wrap justify-center',
+};
+
+interface PaintOptionsProps<T> {
   label: string;
-  isGrid?: boolean;
-  children: ReactNode;
+  layout?: keyof typeof LAYOUTS;
+  options: T[];
+  value: T;
+  getLabel?: (option: T) => string;
+  onChange: (value: T) => void;
+  children?: (option: T) => ReactNode;
 }
 
-interface PaintOptionProps {
-  label: string;
-  isSelected: boolean;
-  onSelect: () => void;
-  children: ReactNode;
-}
-
-export function PaintOptions({ label, isGrid, children }: Readonly<PaintOptionsProps>) {
+// an option shows its label unless children draw a picture for it
+export function PaintOptions<T>({
+  label,
+  layout = 'column',
+  options,
+  value,
+  getLabel = String,
+  onChange,
+  children,
+}: Readonly<PaintOptionsProps<T>>) {
   return (
-    <fieldset className={clsx('fieldset-reset grid', isGrid && 'grid-cols-3')}>
+    <fieldset className={clsx('fieldset-reset', LAYOUTS[layout])}>
       <legend className="sr-only">{label}</legend>
-      {children}
+      {options.map((option) => {
+        const name = getLabel(option);
+        return (
+          <button
+            key={name}
+            type="button"
+            aria-label={name}
+            aria-pressed={name === getLabel(value)}
+            className="button-reset aria-pressed:bg-highlight flex min-h-3 items-center justify-center py-0.5 leading-none aria-pressed:text-white"
+            onClick={() => onChange(option)}
+          >
+            {children ? children(option) : name}
+          </button>
+        );
+      })}
     </fieldset>
-  );
-}
-
-export function PaintOption({ label, isSelected, onSelect, children }: Readonly<PaintOptionProps>) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={isSelected}
-      className="button-reset aria-pressed:bg-highlight flex min-h-3 items-center justify-center py-0.5 aria-pressed:text-white"
-      onClick={onSelect}
-    >
-      {children}
-    </button>
   );
 }
