@@ -93,7 +93,7 @@ describe('DesktopIcons', () => {
     await user.click(icon('Notepad'));
     await user.keyboard('{Control>}a{/Control}{Enter}');
 
-    expect(openIds()).toEqual(['notepad', 'resume', 'projects', 'contact']);
+    expect(openIds()).toEqual(['notepad', 'resume', 'projects', 'contact', 'paint']);
   });
 
   it('opens only the icon that is double-clicked', async () => {

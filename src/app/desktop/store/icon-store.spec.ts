@@ -43,6 +43,7 @@ describe('icon store', () => {
       resume: { col: 3, row: 1 },
       projects: { col: 0, row: 4 },
       contact: { col: 5, row: 5 },
+      paint: { col: 7, row: 7 },
     };
 
     expect(iconInDirection(cells, 'notepad', 0, 1)).toBe('projects');

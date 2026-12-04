@@ -1,13 +1,17 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import myDocumentsIcon from '../assets/icons/my-documents.webp';
 import notepadIcon from '../assets/icons/notepad.webp';
 import outlookExpressIcon from '../assets/icons/outlook-express.webp';
+import paintIcon from '../assets/icons/paint.webp';
 import systemPropertiesIcon from '../assets/icons/system-properties.webp';
 import type { WindowProps } from '../organism/window/window';
 import { Contact } from './contact/contact';
 import { Notepad } from './notepad/notepad';
 import { Projects } from './projects/projects';
 import { Resume } from './resume/resume';
+
+// paint loads when it is opened so its radix menus stay out of the desktop's code
+const Paint = lazy(() => import('./paint/paint').then(({ Paint }) => ({ default: Paint })));
 
 interface Program {
   title: string;
@@ -46,6 +50,13 @@ export const PROGRAMS = {
     icon: outlookExpressIcon,
     component: Contact,
     minSize: { width: 320, height: 280 },
+  },
+  paint: {
+    title: 'Paint',
+    windowTitle: 'untitled - Paint',
+    icon: paintIcon,
+    component: Paint,
+    minSize: { width: 360, height: 400 },
   },
 } satisfies Record<string, Program>;
 

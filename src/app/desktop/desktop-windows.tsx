@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Window } from '../../organism/window/window';
 import { PROGRAMS, windowTitle } from '../../programs/registry';
 import { useActiveWindowId, useWindowActions, useWindowStore } from './store/window-store';
@@ -33,7 +34,10 @@ export function DesktopWindows() {
             onMove={(x, y) => move(w.id, x, y)}
             onResize={(bounds) => resize(w.id, bounds)}
           >
-            <Program />
+            {/* a program that loads on open would otherwise blank the whole desktop until it arrives */}
+            <Suspense>
+              <Program />
+            </Suspense>
           </Window>
         );
       })}
