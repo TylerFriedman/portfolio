@@ -3,10 +3,12 @@ export interface Point {
   y: number;
 }
 
-export interface Rect extends Point {
+export interface Size {
   width: number;
   height: number;
 }
+
+export interface Rect extends Point, Size {}
 
 // every shape and brush is drawn as runs of pixels along a row
 export interface Span extends Point {

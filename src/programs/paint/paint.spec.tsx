@@ -19,10 +19,24 @@ function drawStroke() {
   fireEvent.pointerUp(overlay);
 }
 
+function resizeFromCorner(dx: number, dy: number) {
+  const corner = screen.getByTestId('resize-bottom-right');
+  fireEvent.pointerDown(corner, { clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(corner, { clientX: dx, clientY: dy });
+  fireEvent.pointerUp(corner, { clientX: dx, clientY: dy });
+}
+
+// the grid is decoration with no role so it is found like the canvases
+function grid() {
+  return screen.getByRole('region', { name: 'Picture' }).querySelector('svg');
+}
+
 // presses each item where it is as jsdom has no layout and moving the pointer would close a submenu
 async function choose(user: UserEvent, ...path: string[]) {
   for (const name of path) {
-    await user.pointer({ keys: '[MouseLeft]', target: screen.getByRole('menuitem', { name }) });
+    const item =
+      screen.queryByRole('menuitem', { name }) ?? screen.getByRole('menuitemcheckbox', { name });
+    await user.pointer({ keys: '[MouseLeft]', target: item });
   }
 }
 
@@ -115,10 +129,120 @@ describe('Paint', () => {
     const user = userEvent.setup();
     render(<Paint />);
 
-    await choose(user, 'View');
-    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Tool Box' }));
+    await choose(user, 'View', 'Tool Box');
 
     expect(screen.queryByRole('group', { name: 'Tools' })).not.toBeInTheDocument();
+  });
+
+  it('makes the picture bigger from its corner with the background colour in the new space', () => {
+    render(<Paint />);
+
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Colour #0000ff' }));
+    resizeFromCorner(20, 10);
+
+    const { picture, overlay } = canvases();
+    expect([picture.canvas.width, picture.canvas.height]).toEqual([500, 330]);
+    expect([overlay.width, overlay.height]).toEqual([500, 330]);
+    expect(picture.fillStyle).toBe('#0000ff');
+  });
+
+  it('keeps the picture in the top left when it is made bigger', () => {
+    render(<Paint />);
+    const { picture } = canvases();
+    const before = new ImageData(480, 320);
+    vi.spyOn(picture, 'getImageData').mockReturnValue(before);
+    const putImageData = vi.spyOn(picture, 'putImageData');
+
+    resizeFromCorner(20, 10);
+
+    expect(putImageData).toHaveBeenCalledWith(before, 0, 0);
+  });
+
+  it('puts back the old size on undo and the new one on repeat', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+    const { picture } = canvases();
+
+    resizeFromCorner(20, 10);
+    await choose(user, 'Edit', 'Undo');
+    expect([picture.canvas.width, picture.canvas.height]).toEqual([480, 320]);
+
+    await choose(user, 'Edit', 'Repeat');
+    expect([picture.canvas.width, picture.canvas.height]).toEqual([500, 330]);
+  });
+
+  it('opens at the starting size again after a bigger picture is closed', () => {
+    const { unmount } = render(<Paint />);
+    resizeFromCorner(20, 10);
+    unmount();
+
+    render(<Paint />);
+
+    const { picture } = canvases();
+    expect([picture.canvas.width, picture.canvas.height]).toEqual([480, 320]);
+  });
+
+  it('zooms to large size from the view menu', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+
+    await choose(user, 'View', 'Zoom', 'Large Size');
+    fireEvent.pointerMove(canvases().overlay, { clientX: 40, clientY: 20 });
+
+    expect(screen.getByText('10,5')).toBeInTheDocument();
+  });
+
+  it('turns off the size it is already at, as in xp', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+    const size = (name: string) => screen.getByRole('menuitem', { name });
+
+    await choose(user, 'View', 'Zoom');
+    expect(size('Normal Size')).toHaveAttribute('aria-disabled', 'true');
+
+    await choose(user, 'Large Size');
+    await choose(user, 'View', 'Zoom');
+    expect(size('Large Size')).toHaveAttribute('aria-disabled', 'true');
+    expect(size('Normal Size')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('shows the grid only from large size up, as in xp', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+
+    await choose(user, 'View', 'Zoom');
+    const showGrid = screen.getByRole('menuitemcheckbox', { name: 'Show Grid' });
+    expect(showGrid).toHaveAttribute('aria-disabled', 'true');
+
+    await choose(user, 'Large Size');
+    await choose(user, 'View', 'Zoom', 'Show Grid');
+    expect(grid()).toBeInTheDocument();
+
+    await choose(user, 'View', 'Zoom', 'Normal Size');
+    expect(grid()).not.toBeInTheDocument();
+  });
+
+  it('zooms to the size picked in the custom zoom dialog', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+
+    await choose(user, 'View', 'Zoom', 'Custom...');
+    await user.click(screen.getByRole('radio', { name: '800%' }));
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.pointerMove(canvases().overlay, { clientX: 80, clientY: 40 });
+
+    expect(screen.queryByRole('dialog', { name: 'Custom Zoom' })).not.toBeInTheDocument();
+    expect(screen.getByText('10,5')).toBeInTheDocument();
+  });
+
+  it('shows the picture on its own with view bitmap', async () => {
+    const user = userEvent.setup();
+    render(<Paint />);
+
+    await choose(user, 'View', 'View Bitmap');
+
+    const drawing = screen.getByRole('img', { name: 'Your drawing' });
+    expect(drawing).toHaveAttribute('src', expect.stringMatching(/^data:image\/png/));
   });
 
   it('zooms in with the magnifier and hands back to the tool used before it', async () => {

@@ -1,9 +1,9 @@
 import { useRef, type PointerEvent } from 'react';
+import { PictureHandles } from '../../organism/picture-handles/picture-handles';
+import { PixelGrid } from '../../organism/pixel-grid/pixel-grid';
 import type { Point } from '../../utils/pixels';
-import { usePaintActions, usePaintStore } from './store/paint-store';
+import { LARGE_SIZE, usePaintActions, usePaintStore } from './store/paint-store';
 import type { Stroke } from './tools';
-
-const PICTURE_SIZE = { width: 480, height: 320 };
 
 // a screen point is scaled down by the zoom to the picture pixel under it
 function pointOn(
@@ -17,8 +17,10 @@ function pointOn(
 
 export function PaintPicture() {
   const strokeRef = useRef<Stroke>(undefined);
+  const size = usePaintStore((s) => s.size);
   const zoom = usePaintStore((s) => s.zoom);
-  const { attachPicture, attachWorkspace, startStroke, setCursor } = usePaintActions();
+  const grid = usePaintStore((s) => s.view.grid);
+  const { attachPicture, attachWorkspace, startStroke, setCursor, resize } = usePaintActions();
 
   // strokes are drawn on the canvas laid over the picture so a dragged shape can be shown first
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
@@ -52,12 +54,13 @@ export function PaintPicture() {
         {/* the picture keeps its real pixels and is only drawn bigger when zoomed */}
         <canvas
           ref={attachPicture}
-          {...PICTURE_SIZE}
+          {...size}
           className="rendering-pixelated block"
-          style={{ width: PICTURE_SIZE.width * zoom }}
+          style={{ width: size.width * zoom }}
         />
+        {grid && zoom >= LARGE_SIZE && <PixelGrid zoom={zoom} />}
         <canvas
-          {...PICTURE_SIZE}
+          {...size}
           className="rendering-pixelated absolute inset-0 size-full cursor-crosshair touch-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -66,6 +69,7 @@ export function PaintPicture() {
           onPointerLeave={() => setCursor()}
           onContextMenu={(event) => event.preventDefault()}
         />
+        <PictureHandles size={size} zoom={zoom} onResize={resize} />
       </div>
     </section>
   );
