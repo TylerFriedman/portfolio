@@ -1,6 +1,4 @@
 @import 'tailwindcss';
-/* layered so tailwind utilities still win over the xp element styles */
-@import 'xp.css/dist/XP.css' layer(components);
 /* a franklin gothic revival for devices without the windows font */
 @import '@fontsource-variable/libre-franklin';
 @import '@fontsource-variable/libre-franklin/wght-italic.css';

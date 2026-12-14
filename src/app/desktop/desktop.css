@@ -1,0 +1,2 @@
+/* loads with the desktop so the boot screen paints sooner and is layered so tailwind utilities still win */
+@import 'xp.css/dist/XP.css' layer(components);
